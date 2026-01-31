@@ -60,7 +60,7 @@ export interface Project {
  * @throws {ReadCSSModuleFileError}
  */
 export function createProject(args: ProjectArgs): Project {
-  const config = readConfigFile(args.project);
+  const config = readConfigFile(ts, args.project);
 
   const getCanonicalFileName = (fileName: string) =>
     ts.sys.useCaseSensitiveFileNames ? fileName : fileName.toLowerCase();
@@ -69,8 +69,8 @@ export function createProject(args: ProjectArgs): Project {
     getCanonicalFileName,
     config.compilerOptions,
   );
-  const resolver = createResolver(config.compilerOptions, moduleResolutionCache);
-  const matchesPattern = createMatchesPattern(config);
+  const resolver = createResolver(ts, config.compilerOptions, moduleResolutionCache);
+  const matchesPattern = createMatchesPattern(ts, config);
 
   const cssModuleMap = new Map<string, CSSModule>();
   const semanticDiagnosticsMap = new Map<string, Diagnostic[]>();
@@ -79,7 +79,7 @@ export function createProject(args: ProjectArgs): Project {
   const getCSSModule = (path: string) => cssModuleMap.get(path);
   const exportBuilder = createExportBuilder({ getCSSModule, matchesPattern, resolver });
 
-  for (const fileName of getFileNamesByPattern(config)) {
+  for (const fileName of getFileNamesByPattern(ts, config)) {
     // NOTE: Files may be deleted between executing `getFileNamesByPattern` and `tryParseCSSModule`.
     // Therefore, `tryParseCSSModule` may return `undefined`.
     const cssModule = tryParseCSSModule(fileName);

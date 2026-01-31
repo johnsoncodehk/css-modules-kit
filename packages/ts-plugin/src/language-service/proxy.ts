@@ -1,7 +1,7 @@
 import type { CMKConfig } from '@css-modules-kit/core';
+type TypeScript = typeof import('typescript');
 import { createExportBuilder, type MatchesPattern, type Resolver } from '@css-modules-kit/core';
 import type { Language } from '@volar/language-core';
-import type ts from 'typescript';
 import { CMK_DATA_KEY, isCSSModuleScript } from '../language-plugin.js';
 import { getCodeFixesAtPosition } from './feature/code-fix.js';
 import { getCompletionEntryDetails, getCompletionsAtPosition } from './feature/completion.js';
@@ -11,16 +11,17 @@ import { getSemanticDiagnostics } from './feature/semantic-diagnostic.js';
 import { getSyntacticDiagnostics } from './feature/syntactic-diagnostic.js';
 
 export function proxyLanguageService(
+  ts: TypeScript,
   language: Language<string>,
-  languageService: ts.LanguageService,
-  project: ts.server.Project,
+  languageService: import('typescript').LanguageService,
+  project: import('typescript').server.Project,
   resolver: Resolver,
   matchesPattern: MatchesPattern,
   config: CMKConfig,
-): ts.LanguageService {
-  const proxy: ts.LanguageService = Object.create(null);
+): import('typescript').LanguageService {
+  const proxy: import('typescript').LanguageService = Object.create(null);
 
-  for (const k of Object.keys(languageService) as (keyof ts.LanguageService)[]) {
+  for (const k of Object.keys(languageService) as (keyof import('typescript').LanguageService)[]) {
     const x = languageService[k]!;
     // @ts-expect-error - JS runtime trickery which is tricky to type tersely
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -36,8 +37,9 @@ export function proxyLanguageService(
   };
   const exportBuilder = createExportBuilder({ getCSSModule, resolver, matchesPattern });
 
-  proxy.getSyntacticDiagnostics = getSyntacticDiagnostics(language, languageService);
+  proxy.getSyntacticDiagnostics = getSyntacticDiagnostics(ts, language, languageService);
   proxy.getSemanticDiagnostics = getSemanticDiagnostics(
+    ts,
     language,
     languageService,
     exportBuilder,

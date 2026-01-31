@@ -1,6 +1,6 @@
-import ts from 'typescript';
 import { TsConfigFileNotFoundError } from './error.js';
 import { basename, dirname, join, resolve } from './path.js';
+type TypeScript = typeof import('typescript');
 import type { Diagnostic } from './type.js';
 
 // https://github.com/microsoft/TypeScript/blob/caf1aee269d1660b4d2a8b555c2d602c97cb28d7/src/compiler/commandLineParser.ts#L3006
@@ -24,7 +24,7 @@ export interface CMKConfig {
    * This is an absolute path.
    *
    * This is also used to determine the output directory of the d.ts file.
-   * For example, let’s say you have some input files:
+   * For example, let's say you have some input files:
    * ```
    * /app
    * ├── tsconfig.json
@@ -58,7 +58,7 @@ export interface CMKConfig {
    */
   basePath: string;
   configFileName: string;
-  compilerOptions: ts.CompilerOptions;
+  compilerOptions: import('typescript').CompilerOptions;
   /** The directories to watch when watch mode is enabled. */
   wildcardDirectories: { fileName: string; recursive: boolean }[];
   /** The diagnostics that occurred while reading the config file. */
@@ -88,7 +88,7 @@ interface ParsedRawData {
   diagnostics: Diagnostic[];
 }
 
-function findTsConfigFile(project: string): string | undefined {
+function findTsConfigFile(ts: TypeScript, project: string): string | undefined {
   const configFile =
     ts.sys.directoryExists(project) ?
       ts.findConfigFile(project, ts.sys.fileExists.bind(ts.sys), 'tsconfig.json')
@@ -97,11 +97,11 @@ function findTsConfigFile(project: string): string | undefined {
   return resolve(configFile);
 }
 
-function isTsConfigFileExists(fileName: string): boolean {
+function isTsConfigFileExists(ts: TypeScript, fileName: string): boolean {
   return ts.findConfigFile(dirname(fileName), ts.sys.fileExists.bind(ts.sys), basename(fileName)) !== undefined;
 }
 
-function parseRawData(raw: unknown, tsConfigSourceFile: ts.TsConfigSourceFile): ParsedRawData {
+function parseRawData(raw: unknown, tsConfigSourceFile: import('typescript').TsConfigSourceFile): ParsedRawData {
   const result: ParsedRawData = {
     config: {},
     diagnostics: [],
@@ -194,7 +194,7 @@ function parseRawData(raw: unknown, tsConfigSourceFile: ts.TsConfigSourceFile): 
   return result;
 }
 
-function parseTsConfigFile(fileName: string) {
+function parseTsConfigFile(ts: TypeScript, fileName: string) {
   const tsConfigSourceFile = ts.readJsonConfigFile(fileName, ts.sys.readFile.bind(ts.sys));
   // MEMO: `tsConfigSourceFile.parseDiagnostics` (Internal API) contains a syntax error for `tsconfig.json`.
   // However, it is ignored so that ts-plugin will work even if `tsconfig.json` is somewhat broken.
@@ -235,21 +235,22 @@ function parseTsConfigFile(fileName: string) {
  * Even if the `tsconfig.json` file contains syntax or semantic errors,
  * this function attempts to parse as much as possible and still returns a valid config.
  *
+ * @param ts The TypeScript module to use for parsing
  * @param project The absolute path to the project directory or the path to `tsconfig.json`.
  * @throws {TsConfigFileNotFoundError}
  */
-export function readConfigFile(project: string): CMKConfig {
-  const configFileName = findTsConfigFile(project);
+export function readConfigFile(ts: TypeScript, project: string): CMKConfig {
+  const configFileName = findTsConfigFile(ts, project);
   if (!configFileName) throw new TsConfigFileNotFoundError();
 
-  const parsedTsConfig = parseTsConfigFile(configFileName);
+  const parsedTsConfig = parseTsConfigFile(ts, configFileName);
 
   // The options read from `parsedCommandLine.raw` do not inherit values from the file specified in `extends`.
   // So here we read the options from those files and merge them into `parsedRawData`.
   if (parsedTsConfig.extendedSourceFiles) {
     for (const extendedSourceFile of parsedTsConfig.extendedSourceFiles) {
-      if (isTsConfigFileExists(extendedSourceFile)) {
-        const base = parseTsConfigFile(extendedSourceFile);
+      if (isTsConfigFileExists(ts, extendedSourceFile)) {
+        const base = parseTsConfigFile(ts, extendedSourceFile);
         parsedTsConfig.config = { ...base.config, ...parsedTsConfig.config };
         parsedTsConfig.diagnostics = [...base.diagnostics, ...parsedTsConfig.diagnostics];
       }

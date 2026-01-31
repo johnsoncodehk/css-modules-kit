@@ -1,15 +1,15 @@
-import type { CompilerOptions } from 'typescript';
-import ts from 'typescript';
+type TypeScript = typeof import('typescript');
 import type { Resolver, ResolverOptions } from './type.js';
 import { isURLSpecifier } from './util.js';
 
 export function createResolver(
-  compilerOptions: CompilerOptions,
-  moduleResolutionCache: ts.ModuleResolutionCache | undefined,
+  ts: TypeScript,
+  compilerOptions: import('typescript').CompilerOptions,
+  moduleResolutionCache: import('typescript').ModuleResolutionCache | undefined,
 ): Resolver {
   return (specifier: string, options: ResolverOptions) => {
     if (isURLSpecifier(specifier)) return undefined;
-    const host: ts.ModuleResolutionHost = {
+    const host: import('typescript').ModuleResolutionHost = {
       ...ts.sys,
       fileExists: (fileName) => {
         if (fileName.endsWith('.d.css.ts')) {

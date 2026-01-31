@@ -1,8 +1,8 @@
 import type { CMKConfig, CSSModule, MatchesPattern } from '@css-modules-kit/core';
+type TypeScript = typeof import('typescript');
 import { generateDts, parseCSSModule } from '@css-modules-kit/core';
 import type { LanguagePlugin, SourceScript, VirtualCode } from '@volar/language-core';
 import type {} from '@volar/typescript';
-import ts from 'typescript';
 
 export const LANGUAGE_ID = 'css';
 
@@ -19,6 +19,7 @@ export interface CSSModuleScript extends SourceScript<string> {
 }
 
 export function createCSSLanguagePlugin(
+  ts: TypeScript,
   matchesPattern: MatchesPattern,
   config: CMKConfig,
 ): LanguagePlugin<string, VirtualCode> {

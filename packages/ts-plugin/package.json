@@ -50,8 +50,5 @@
     "@volar/language-core": "^2.4.23",
     "@volar/typescript": "^2.4.23",
     "@css-modules-kit/core": "^0.8.1"
-  },
-  "peerDependencies": {
-    "typescript": ">=5.6.3"
   }
 }

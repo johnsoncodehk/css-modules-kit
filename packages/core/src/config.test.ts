@@ -12,13 +12,13 @@ describe('readConfigFile', () => {
       'tsconfig.json': '{}',
       'tsconfig.src.json': '{}',
     });
-    expect(readConfigFile(iff.rootDir).configFileName).toBe(iff.paths['tsconfig.json']);
-    expect(readConfigFile(iff.paths['tsconfig.src.json']).configFileName).toBe(iff.paths['tsconfig.src.json']);
-    expect(() => readConfigFile(iff.join('unknown'))).toThrow(TsConfigFileNotFoundError);
+    expect(readConfigFile(ts, iff.rootDir).configFileName).toBe(iff.paths['tsconfig.json']);
+    expect(readConfigFile(ts, iff.paths['tsconfig.src.json']).configFileName).toBe(iff.paths['tsconfig.src.json']);
+    expect(() => readConfigFile(ts, iff.join('unknown'))).toThrow(TsConfigFileNotFoundError);
   });
   test('returns the default options even if tsconfig is empty', async () => {
     const iff = await createIFF({ 'tsconfig.json': '{}' });
-    expect(readConfigFile(iff.rootDir)).toStrictEqual<CMKConfig>(
+    expect(readConfigFile(ts, iff.rootDir)).toStrictEqual<CMKConfig>(
       expect.objectContaining({
         includes: [iff.join('**/*')],
         excludes: [],
@@ -53,7 +53,7 @@ describe('readConfigFile', () => {
         }
       `,
     });
-    expect(readConfigFile(iff.rootDir)).toStrictEqual(
+    expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
       expect.objectContaining({
         includes: [iff.join('src')],
         excludes: [iff.join('src/test')],
@@ -92,7 +92,7 @@ describe('readConfigFile', () => {
       `,
         'tsconfig.json': '{ "extends": "./tsconfig.base.json" }',
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           includes: [iff.join('src')],
           excludes: [iff.join('src/test')],
@@ -123,7 +123,7 @@ describe('readConfigFile', () => {
         }
       `,
       });
-      expect(readConfigFile(iff.rootDir).enabled).toBe(false);
+      expect(readConfigFile(ts, iff.rootDir).enabled).toBe(false);
     });
     test('inherited options can be overridden in the target tsconfig', async () => {
       const iff = await createIFF({
@@ -147,7 +147,7 @@ describe('readConfigFile', () => {
         }
       `,
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           includes: [iff.join('src2')],
           dtsOutDir: iff.join('generated2'),
@@ -174,7 +174,7 @@ describe('readConfigFile', () => {
         'tsconfig.base2.json': '{ "extends": "./tsconfig.base1.json" }',
         'tsconfig.json': '{ "extends": "./tsconfig.base2.json" }',
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual<CMKConfig>(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual<CMKConfig>(
         expect.objectContaining({
           includes: [iff.join('src')],
           dtsOutDir: iff.join('generated/cmk'),
@@ -204,7 +204,7 @@ describe('readConfigFile', () => {
         }
       `,
       });
-      expect(readConfigFile(iff.rootDir).dtsOutDir).toBe(iff.join('generated2'));
+      expect(readConfigFile(ts, iff.rootDir).dtsOutDir).toBe(iff.join('generated2'));
     });
     test('inherits from a package', async () => {
       const iff = await createIFF({
@@ -219,7 +219,7 @@ describe('readConfigFile', () => {
           }
         `,
       });
-      expect(readConfigFile(iff.rootDir).dtsOutDir).toBe(iff.join('generated/cmk'));
+      expect(readConfigFile(ts, iff.rootDir).dtsOutDir).toBe(iff.join('generated/cmk'));
     });
     test('inherits from multiple files', async () => {
       const iff = await createIFF({
@@ -239,7 +239,7 @@ describe('readConfigFile', () => {
           }
         `,
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           dtsOutDir: iff.join('generated/cmk'),
           arbitraryExtensions: true,
@@ -261,7 +261,7 @@ describe('readConfigFile', () => {
           }
         `,
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           dtsOutDir: iff.join('generated/cmk'),
           arbitraryExtensions: true,
@@ -286,7 +286,7 @@ describe('readConfigFile', () => {
       `,
       });
       // MEMO: The errors not derived from `cmkOptions` are not returned.
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           includes: [iff.join('src')],
           excludes: [iff.join('src/test')],
@@ -317,7 +317,7 @@ describe('readConfigFile', () => {
         }
       `,
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           includes: [iff.join('src')],
           dtsOutDir: iff.join('generated/cmk'),
@@ -340,7 +340,7 @@ describe('readConfigFile', () => {
         }
       `,
       });
-      expect(readConfigFile(iff.rootDir)).toStrictEqual(
+      expect(readConfigFile(ts, iff.rootDir)).toStrictEqual(
         expect.objectContaining({
           diagnostics: [
             {
@@ -361,7 +361,7 @@ describe('readConfigFile', () => {
       const iff = await createIFF({
         'tsconfig.json': '{}',
       });
-      expect(readConfigFile(iff.rootDir).wildcardDirectories).toEqual([{ fileName: iff.rootDir, recursive: true }]);
+      expect(readConfigFile(ts, iff.rootDir).wildcardDirectories).toEqual([{ fileName: iff.rootDir, recursive: true }]);
     });
     test('non-recursive "include" pattern has `recursive === false`', async () => {
       const iff = await createIFF({
@@ -371,7 +371,7 @@ describe('readConfigFile', () => {
           }
         `,
       });
-      expect(readConfigFile(iff.rootDir).wildcardDirectories).toEqual([
+      expect(readConfigFile(ts, iff.rootDir).wildcardDirectories).toEqual([
         { fileName: iff.join('src1'), recursive: true },
         { fileName: iff.join('src2'), recursive: true },
         { fileName: iff.join('src3'), recursive: false },

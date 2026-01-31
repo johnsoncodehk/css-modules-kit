@@ -1,4 +1,5 @@
 import dedent from 'dedent';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import type { CheckerArgs } from './checker.js';
 import { checkCSSModule } from './checker.js';
@@ -10,7 +11,7 @@ import { fakeConfig } from './test/faker.js';
 import { createIFF } from './test/fixture.js';
 import type { CSSModule } from './type.js';
 
-const resolver = createResolver({}, undefined);
+const resolver = createResolver(ts, {}, undefined);
 const matchesPattern = (path: string) => path.endsWith('.module.css');
 
 type Checker = (cssModule: CSSModule) => ReturnType<typeof checkCSSModule>;

@@ -1,12 +1,13 @@
+type TypeScript = typeof import('typescript');
 import { convertDiagnosticWithLocation } from '@css-modules-kit/core';
 import type { Language } from '@volar/language-core';
-import type ts from 'typescript';
 import { CMK_DATA_KEY, isCSSModuleScript } from '../../language-plugin.js';
 
 export function getSyntacticDiagnostics(
+  ts: TypeScript,
   language: Language<string>,
-  languageService: ts.LanguageService,
-): ts.LanguageService['getSyntacticDiagnostics'] {
+  languageService: import('typescript').LanguageService,
+): import('typescript').LanguageService['getSyntacticDiagnostics'] {
   return (...args) => {
     const [fileName] = args;
     const prior = languageService.getSyntacticDiagnostics(...args);
@@ -16,7 +17,7 @@ export function getSyntacticDiagnostics(
       const diagnostics = virtualCode[CMK_DATA_KEY].diagnostics;
       const sourceFile = languageService.getProgram()!.getSourceFile(fileName)!;
       const tsDiagnostics = diagnostics.map((diagnostic) =>
-        convertDiagnosticWithLocation(diagnostic, () => sourceFile),
+        convertDiagnosticWithLocation(ts, diagnostic, () => sourceFile),
       );
       prior.push(...tsDiagnostics);
     }

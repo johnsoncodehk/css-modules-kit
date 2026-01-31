@@ -25,7 +25,7 @@ export function createLogger(cwd: string, pretty: boolean): Logger {
   return {
     logDiagnostics(diagnostics: Diagnostic[]): void {
       const result = formatDiagnostics(
-        diagnostics.map((d) => convertDiagnostic(d, getSourceFile)),
+        diagnostics.map((d) => convertDiagnostic(ts, d, getSourceFile)),
         host,
         pretty,
       );
@@ -37,7 +37,7 @@ export function createLogger(cwd: string, pretty: boolean): Logger {
       //
       // All other errors are unexpected errors. To assist in debugging when these errors occur, a stack trace is output.
       if (error instanceof SystemError) {
-        const result = formatDiagnostics([convertSystemError(error)], host, pretty);
+        const result = formatDiagnostics([convertSystemError(ts, error)], host, pretty);
         process.stderr.write(result);
       } else {
         process.stderr.write(`${inspect(error, { colors: pretty })}\n`);

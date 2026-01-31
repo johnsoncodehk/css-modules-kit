@@ -20,7 +20,8 @@ const plugin = createLanguageServicePlugin((ts, info) => {
 
   let config: CMKConfig;
   try {
-    config = readConfigFile(info.project.getProjectName());
+    // Pass the TypeScript module from the host (e.g., VSCode's bundled TypeScript)
+    config = readConfigFile(ts, info.project.getProjectName());
     // TODO: Report diagnostics
     info.project.projectService.logger.info(
       `[@css-modules-kit/ts-plugin] info: Config file is found '${config.configFileName}'`,
@@ -61,14 +62,16 @@ const plugin = createLanguageServicePlugin((ts, info) => {
   };
 
   const moduleResolutionCache = info.languageServiceHost.getModuleResolutionCache?.();
-  const resolver = createResolver(config.compilerOptions, moduleResolutionCache);
-  const matchesPattern = createMatchesPattern(config);
+  // Pass the TypeScript module from the host
+  const resolver = createResolver(ts, config.compilerOptions, moduleResolutionCache);
+  const matchesPattern = createMatchesPattern(ts, config);
 
   return {
-    languagePlugins: [createCSSLanguagePlugin(matchesPattern, config)],
+    languagePlugins: [createCSSLanguagePlugin(ts, matchesPattern, config)],
     setup: (language) => {
       projectToLanguage.set(info.project, language);
       info.languageService = proxyLanguageService(
+        ts,
         language,
         info.languageService,
         info.project,

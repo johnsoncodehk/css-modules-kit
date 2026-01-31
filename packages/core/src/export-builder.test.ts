@@ -1,4 +1,5 @@
 import dedent from 'dedent';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import type { ExportBuilderHost } from './export-builder.js';
 import { createExportBuilder } from './export-builder.js';
@@ -7,7 +8,7 @@ import { readAndParseCSSModule } from './test/css-module.js';
 import { createIFF } from './test/fixture.js';
 import type { ExportBuilder } from './type.js';
 
-const resolver = createResolver({}, undefined);
+const resolver = createResolver(ts, {}, undefined);
 
 function prepareExportBuilder(args?: Partial<ExportBuilderHost>): ExportBuilder {
   return createExportBuilder({

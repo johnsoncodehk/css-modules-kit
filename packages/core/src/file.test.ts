@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import {
   createMatchesPattern,
@@ -86,7 +87,7 @@ test('findComponentFileSync', async () => {
 
 describe('createMatchesPattern', () => {
   describe('matches files matched by `include`', () => {
-    const matchesPattern = createMatchesPattern({
+    const matchesPattern = createMatchesPattern(ts, {
       includes: ['/app/src'],
       excludes: [],
     });
@@ -100,7 +101,7 @@ describe('createMatchesPattern', () => {
     });
   });
   describe('does not match files that does not end with `.module.css`', () => {
-    const matchesPattern = createMatchesPattern({
+    const matchesPattern = createMatchesPattern(ts, {
       includes: ['/app/src'],
       excludes: [],
     });
@@ -113,7 +114,7 @@ describe('createMatchesPattern', () => {
     });
   });
   describe('matches all .module.css files when `include` is empty', () => {
-    const matchesPattern = createMatchesPattern({
+    const matchesPattern = createMatchesPattern(ts, {
       includes: [],
       excludes: [],
     });
@@ -125,7 +126,7 @@ describe('createMatchesPattern', () => {
     });
   });
   describe('does not match files matched by `excludes`', () => {
-    const matchesPattern = createMatchesPattern({
+    const matchesPattern = createMatchesPattern(ts, {
       includes: ['/app/src'],
       excludes: ['/app/src/exclude'],
     });
@@ -140,7 +141,7 @@ describe('createMatchesPattern', () => {
   });
   describe('does not match files in node_modules/bower_components/jspm_packages', () => {
     // ref: https://github.com/microsoft/TypeScript/blob/caf1aee269d1660b4d2a8b555c2d602c97cb28d7/src/compiler/utilities.ts#L9506
-    const matchesPattern = createMatchesPattern({
+    const matchesPattern = createMatchesPattern(ts, {
       includes: ['/app'],
       excludes: [],
     });
@@ -153,7 +154,7 @@ describe('createMatchesPattern', () => {
     });
   });
   describe('supports glob patterns', () => {
-    const matchesPattern = createMatchesPattern({
+    const matchesPattern = createMatchesPattern(ts, {
       includes: ['/app/src1/**/*', '/app/src2/*'],
       excludes: ['/app/src1/exclude1/**/*', '/app/src1/**/exclude2'],
     });
@@ -180,7 +181,7 @@ describe('getFileNamesByPattern', () => {
       'src/a.module.css': '',
       'src/sub/a.module.css': '',
     });
-    const result = getFileNamesByPattern({
+    const result = getFileNamesByPattern(ts, {
       includes: [iff.join('src')],
       excludes: [],
       basePath: iff.rootDir,
@@ -193,7 +194,7 @@ describe('getFileNamesByPattern', () => {
       'src/a.css': '',
       'src/a.ts': '',
     });
-    const result = getFileNamesByPattern({
+    const result = getFileNamesByPattern(ts, {
       includes: [iff.join('src')],
       excludes: [],
       basePath: iff.rootDir,
@@ -205,7 +206,7 @@ describe('getFileNamesByPattern', () => {
       'src/a.module.css': '',
       'a.module.css': '',
     });
-    const result = getFileNamesByPattern({
+    const result = getFileNamesByPattern(ts, {
       includes: [],
       excludes: [],
       basePath: iff.rootDir,
@@ -217,7 +218,7 @@ describe('getFileNamesByPattern', () => {
       'src/a.module.css': '',
       'src/exclude/a.module.css': '',
     });
-    const result = getFileNamesByPattern({
+    const result = getFileNamesByPattern(ts, {
       includes: [iff.join('src')],
       excludes: [iff.join('src/exclude')],
       basePath: iff.rootDir,
@@ -230,7 +231,7 @@ describe('getFileNamesByPattern', () => {
       'bower_components/package/a.module.css': '',
       'jspm_packages/package/a.module.css': '',
     });
-    const result = getFileNamesByPattern({
+    const result = getFileNamesByPattern(ts, {
       includes: [iff.rootDir],
       excludes: [],
       basePath: iff.rootDir,
@@ -248,7 +249,7 @@ describe('getFileNamesByPattern', () => {
       'src2/a.module.css': '',
       'src2/sub/a.module.css': '',
     });
-    const result = getFileNamesByPattern({
+    const result = getFileNamesByPattern(ts, {
       includes: [iff.join('src1/**/*'), iff.join('src2/*')],
       excludes: [iff.join('src1/exclude1/**/*'), iff.join('src1/**/exclude2')],
       basePath: iff.rootDir,

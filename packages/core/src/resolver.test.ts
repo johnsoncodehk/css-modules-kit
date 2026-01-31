@@ -30,7 +30,7 @@ describe('createResolver', async () => {
   });
   const request = iff.paths['request.module.css'];
   test('resolves relative path', () => {
-    const resolve = createResolver(normalizeCompilerOptions({}, iff.rootDir), undefined);
+    const resolve = createResolver(ts, normalizeCompilerOptions({}, iff.rootDir), undefined);
     expect(resolve('./a.module.css', { request })).toBe(iff.paths['a.module.css']);
     expect(resolve('./a.css', { request })).toBe(iff.paths['a.css']);
     expect(resolve('./dir/a.module.css', { request })).toBe(iff.paths['dir/a.module.css']);
@@ -39,6 +39,7 @@ describe('createResolver', async () => {
   describe('resolve with `paths` option', () => {
     test('basic', () => {
       const resolve = createResolver(
+        ts,
         normalizeCompilerOptions(
           {
             paths: {
@@ -57,6 +58,7 @@ describe('createResolver', async () => {
     });
     test('with `baseUrl` option', () => {
       const resolve = createResolver(
+        ts,
         normalizeCompilerOptions(
           {
             paths: {
@@ -73,6 +75,7 @@ describe('createResolver', async () => {
   });
   test('resolve with `imports` field', () => {
     const resolve = createResolver(
+      ts,
       normalizeCompilerOptions(
         {
           moduleResolution: 'bundler',
@@ -86,6 +89,7 @@ describe('createResolver', async () => {
   });
   test('resolve with `baseUrl` option', () => {
     const resolve = createResolver(
+      ts,
       normalizeCompilerOptions(
         {
           baseUrl: join(iff.rootDir, 'dir'),
@@ -97,7 +101,7 @@ describe('createResolver', async () => {
     expect(resolve('a.module.css', { request })).toBe(iff.paths['dir/a.module.css']);
   });
   test('resolve package path', () => {
-    const resolve = createResolver(normalizeCompilerOptions({}, iff.rootDir), undefined);
+    const resolve = createResolver(ts, normalizeCompilerOptions({}, iff.rootDir), undefined);
     expect(resolve('package/a.module.css', { request })).toBe(iff.paths['node_modules/package/a.module.css']);
     expect(resolve('@scope/package/a.module.css', { request })).toBe(
       iff.paths['node_modules/@scope/package/a.module.css'],
@@ -107,6 +111,7 @@ describe('createResolver', async () => {
   });
   test('ignore URL', () => {
     const resolve = createResolver(
+      ts,
       normalizeCompilerOptions(
         {
           paths: {

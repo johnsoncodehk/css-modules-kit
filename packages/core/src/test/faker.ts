@@ -1,5 +1,6 @@
 import type { CMKConfig } from '../config.js';
 import { createResolver } from '../resolver.js';
+type TypeScript = typeof import('typescript');
 import type { MatchesPattern, Resolver } from '../type.js';
 
 export function fakeConfig(args?: Partial<CMKConfig>): CMKConfig {
@@ -21,9 +22,9 @@ export function fakeConfig(args?: Partial<CMKConfig>): CMKConfig {
   };
 }
 
-export function fakeResolver(args?: { config?: CMKConfig }): Resolver {
+export function fakeResolver(ts: TypeScript, args?: { config?: CMKConfig }): Resolver {
   const config = args?.config ?? fakeConfig();
-  return createResolver(config.compilerOptions, undefined);
+  return createResolver(ts, config.compilerOptions, undefined);
 }
 
 export function fakeMatchesPattern(): MatchesPattern {

@@ -1,18 +1,19 @@
 import type { CMKConfig, CSSModule, ExportBuilder, MatchesPattern, Resolver } from '@css-modules-kit/core';
+type TypeScript = typeof import('typescript');
 import { checkCSSModule, convertDiagnostic } from '@css-modules-kit/core';
 import type { Language } from '@volar/language-core';
-import type ts from 'typescript';
 import { CMK_DATA_KEY, isCSSModuleScript } from '../../language-plugin.js';
 
 export function getSemanticDiagnostics(
+  ts: TypeScript,
   language: Language<string>,
-  languageService: ts.LanguageService,
+  languageService: import('typescript').LanguageService,
   exportBuilder: ExportBuilder,
   resolver: Resolver,
   matchesPattern: MatchesPattern,
   getCSSModule: (path: string) => CSSModule | undefined,
   config: CMKConfig,
-): ts.LanguageService['getSemanticDiagnostics'] {
+): import('typescript').LanguageService['getSemanticDiagnostics'] {
   return (...args) => {
     const [fileName] = args;
     const prior = languageService.getSemanticDiagnostics(...args);
@@ -32,7 +33,7 @@ export function getSemanticDiagnostics(
         getCSSModule,
       });
       const sourceFile = languageService.getProgram()!.getSourceFile(fileName)!;
-      const tsDiagnostics = diagnostics.map((diagnostic) => convertDiagnostic(diagnostic, () => sourceFile));
+      const tsDiagnostics = diagnostics.map((diagnostic) => convertDiagnostic(ts, diagnostic, () => sourceFile));
       prior.push(...tsDiagnostics);
     }
     return prior;
